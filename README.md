@@ -33,123 +33,130 @@ Publish the website in the given URL.
 
 ## PROGRAM :
 ```
-Settings.py
-Import os
-
-ALLOWED_HOSTS=[‘*’]
-
-INSTALLED_APPS =[
-MATHAPP
-]
-
-
-Create a new folder - >templates (folder) 
-Create html file under templates folder  math.html
-
-
-math.html
-
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset='utf-8'>
-<meta http-equiv='X-UA-Compatible' content='IE=edge'>
-<title>Area of Surface</title>
-<meta name='viewport' content='width=device-width, initial-scale=1'>
-<style type="text/css">
-body {
-    background-color: #00ff11;
-}
-.edge {
-    width: 100%;
-    padding-top: 250px;
-    text-align: center;
-}
-.box {
-    display: inline-block;
-    border: thick dashed #ffffff;
-    width: 500px;
-    min-height: 300px;
-    font-size: 20px;
-    background-color: rgb(23, 53, 222);
-}
-.formelt {
-    color: rgb(9, 10, 11);
-    text-align: center;
-    margin-top: 7px;
-    margin-bottom: 6px;
-}
-h1 {
-    color: rgb(227, 176, 11);
-    padding-top: 20px;
-}
-
-</style>
-</head>
-<body>
-<div class="edge">
-    <div class="box">
-        <h1>Surface area of a Right Cylinder</h1>
-   <form method="POST">
-            {% csrf_token %}
-            <div class="formelt">
-                Radius: <input type="text" name="radius" value="{{r}}">m<br/>
-            </div>
-            <div class="formelt">
-                Height: <input type="text" name="height" value="{{h}}">m<br/>
-            </div>
-            <div class="formelt">
-                <input type="submit" value="Calculate"><br/>
-            </div>
-            <div class="formelt">
-                Area: <input type="text" name="area" value="{{area}}">m<sup>2</sup><br/>
-            </div>
-        </form>
-    </div>
-</div>
-</body>
-</html>
-
-views.py
 
 from django.shortcuts import render
 
 def surfacearea(request):
-    context = {}
-    context['area'] = "0"
-    context['r'] = "0"
-    context['h'] = "0"
-    
+    context = {
+        'area': '0',
+        'r': '0',
+        'h': '0'
+    }
+
     if request.method == 'POST':
-        print("POST method is used")
-        
-        print('request.POST:', request.POST)
-        
-        r = request.POST.get('radius', '0') 
-        h = request.POST.get('height', '0') 
-        print('radius =', r)
-        print('height =', h)
-        
-        area = 2 * 3.14 * int(r) * int(h) + 2*3.14*int(r)*int(r)
-        context['area'] = area
+        r = request.POST.get('radius', '0')
+        h = request.POST.get('height', '0')
+
+        area = 2 * 3.14 * int(r) * (int(r) + int(h))
+
+        context['area'] = round(area, 2)
         context['r'] = r
         context['h'] = h
-        print('Area =', area)
-    
-    return render(request, 'math.html', context)
 
-urls.py
+    return render(request, 'mathapp/math.html', context)
 
 from django.contrib import admin
 from django.urls import path
 from mathapp import views
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('areaofsurface/',views.surfacearea,name="areaofsurface"),
-    path('',views.surfacearea,name="areaofsurfaceroot")
+    path('cylinder/', views.surfacearea, name="surfacearea"),
+    path('', views.surfacearea, name="home"),
 ]
-```
 
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Cylinder Surface Area</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            background-color: #f5d6e6;
+            font-family: Arial, sans-serif;
+        }
+
+        .edge {
+            width: 100%;
+            padding-top: 100px;
+            text-align: center;
+        }
+
+        .box {
+            display: inline-block;
+            border: 3px solid #ffffff;
+            border-radius: 15px;
+            width: 500px;
+            min-height: 300px;
+            font-size: 20px;
+            background-color: #654ea3;
+        }
+
+        .formelt {
+            color: white;
+            text-align: center;
+            margin-top: 12px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #ffdf6c;
+            padding-top: 20px;
+        }
+
+        input {
+            padding: 5px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        input[type="submit"] {
+            background-color: #ffdf6c;
+            padding: 8px 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="edge">
+    <div class="box">
+
+        <h1>Surface Area of Cylinder</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="formelt">
+                Radius:
+                <input type="text" name="radius" value="{{r}}"> m
+            </div>
+
+            <div class="formelt">
+                Height:
+                <input type="text" name="height" value="{{h}}"> m
+            </div>
+
+            <div class="formelt">
+                <input type="submit" value="Calculate Area">
+            </div>
+
+            <div class="formelt">
+                Surface Area:
+                <input type="text" value="{{area}}" readonly> m<sup>2</sup>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+</body>
+</html>
+```
 ## SERVER SIDE PROCESSING:
 <img width="1062" height="536" alt="Screenshot 2026-12-08 123623" src="https://github.com/user-attachments/assets/2823cc15-1ce7-49d8-a512-44c1a4d565cf" />
 
